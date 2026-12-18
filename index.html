@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelia — Jewelry · Showcase</title>
+<meta name="claude:search" content="JWAHR is a jewelry storefront set in a warm walnut showroom, with translucent glass panels, stepped category tabs, an angled wall of design tiles and a floating preview card. Shoppers pick a category from the top bar, a design group from the glass tabs and a piece from the tile wall, then open a product page or browse a separate filterable catalog page. Every piece has its own product page with photo, price and availability. Also known as an online jewelry shop, boutique catalog or e-commerce showcase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, warm, boutique — a jeweller's evening showroom.
+   IDEA: a walnut display room seen through a pair of AR glasses: glass panes float in front of the cases.
+   PICTURE: the lit showroom, a taupe glass window, an angled wall of jewelry tiles, a card that floats forward.
+   COLOUR and TYPE: walnut brown fields, taupe glass, champagne-gold accent; Cormorant Garamond names over Jost UI.
+   LAYOUT: 16:9 scene — tabs climb above the window on the left, tile wall angles in on the right; catalog below. */
+:root{color-scheme:dark;--bg:#1e110a;--bg2:#2a180e;--ink:#f6ecdf;--mut:#cbb8a2;--gold:#e7cc95;--gold2:#c9a465;--line:rgba(255,236,210,.16);--glass:linear-gradient(150deg,rgba(214,194,170,.34),rgba(140,116,96,.20));--serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #ffe2a8;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,236,210,.35);background:linear-gradient(160deg,rgba(255,240,220,.16),rgba(255,240,220,.05));color:var(--ink);font-weight:500;font-size:15px;transition:background .2s,transform .2s}
+.btn:hover{background:linear-gradient(160deg,rgba(255,240,220,.26),rgba(255,240,220,.1))}
+.btn.pri{background:linear-gradient(160deg,#f4e2bd,#d7b57a);color:#2a170e;border-color:rgba(255,248,230,.7)}
+.btn.pri:hover{background:linear-gradient(160deg,#fbecd0,#e2c18a)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;gap:8px 16px;height:64px;padding:0 max(3vw,16px);background:linear-gradient(rgba(24,13,7,.88),rgba(24,13,7,0))}
+body:not([data-view=home]) .top{background:rgba(26,14,8,.96);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:var(--ink);flex:none}
+.brand b{font:600 26px/1 var(--serif);letter-spacing:.22em}
+.brand span{font-size:13px;color:var(--mut)}
+.ctabs{display:flex;gap:2px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.ct{position:relative;flex:none;min-height:44px;padding:0 16px;border:0;background:none;color:var(--mut);font-size:15px;font-weight:500;transition:color .2s}
+.ct:hover{color:var(--ink)}
+.ct[aria-selected=true]{color:var(--ink)}
+.ct[aria-selected=true]::after{content:"";position:absolute;left:16px;right:16px;bottom:6px;height:2px;border-radius:2px;background:var(--gold)}
+.top nav{display:flex;gap:8px;flex:none}
+.top nav .btn{min-height:40px;font-size:14px;padding:0 16px}
+@media(max-width:980px){.brand span{display:none}}
+@media(max-width:820px){.top{height:auto;flex-wrap:wrap;padding:8px 12px 2px;background:rgba(26,14,8,.94)}.top nav{margin-left:auto}.ctabs{order:3;width:100%;margin:0}.ct{padding:0 14px}.ct[aria-selected=true]::after{left:14px;right:14px}}
+</style>
+<header class="top">
+  <a class="brand" href="#" data-go="home" aria-label="JWAHR showroom"><b>JWAHR</b><span>Jwahr Jewelry</span></a>
+  <div class="ctabs" id="ctabs" role="tablist" aria-label="Jewelry categories"></div>
+  <nav><button class="btn" type="button" data-go="catalog">Catalog</button></nav>
+</header>
+
+<style>
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;padding:68px 0 20px;overflow:hidden;background:#24140c;--px:0;--py:0}
+.room{position:absolute;inset:-36px;transform:translate3d(calc(var(--px)*-16px),calc(var(--py)*-10px),0);transition:transform .6s ease-out}
+.room img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.stage{position:relative;width:min(94vw,calc((100svh - 96px)*16/9));aspect-ratio:16/9;container-type:inline-size;perspective:1700px}
+.world{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(var(--px)*2.2deg)) rotateX(calc(var(--py)*-1.5deg));transition:transform .6s ease-out}
+.tabs{position:absolute;left:6cqw;top:7.6cqw;max-width:55cqw;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.8cqw;transform:translateZ(1.2cqw)}
+.pill{--i:0;transform:translateY(calc(var(--i)*-.95cqw));min-height:40px;padding:.7cqw 1.5cqw;border-radius:999px;border:1px solid rgba(255,238,214,.34);background:linear-gradient(160deg,rgba(226,206,182,.36),rgba(120,96,78,.24));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1cqw 2.4cqw rgba(15,7,3,.35);font-size:max(12px,1.05cqw);font-weight:500;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
+.pill:hover{background:linear-gradient(160deg,rgba(240,222,198,.5),rgba(140,114,94,.32))}
+.pill[aria-pressed=true]{background:linear-gradient(160deg,#f6e7c8,#d6b882);color:#2a170e;border-color:rgba(255,250,236,.85);box-shadow:inset 0 1px 0 #fff8,0 0 0 4px rgba(231,204,149,.18),0 1.2cqw 2.6cqw rgba(15,7,3,.45)}
+.win{position:absolute;left:6cqw;top:13cqw;width:50cqw;height:36.5cqw;display:grid;border-radius:2.4cqw;background:linear-gradient(150deg,rgba(176,154,133,.86),rgba(118,97,81,.84) 55%,rgba(88,70,57,.86));border:1px solid rgba(255,240,220,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.04),0 3cqw 6cqw rgba(12,5,2,.55)}
+.pane{grid-area:1/1;display:grid;grid-template-columns:47% 53%;opacity:0;visibility:hidden;transition:opacity .34s ease,visibility 0s .34s}
+.pane.on{opacity:1;visibility:visible;transition:opacity .34s ease}
+.wtext{display:flex;flex-direction:column;justify-content:center;gap:.7cqw;padding:3cqw 1.4cqw 3cqw 3.2cqw}
+.kick{margin:0;font-size:max(12px,1cqw);color:#f1dfc4}
+.wtext h2{margin:0;font:500 max(28px,3.9cqw)/1.02 var(--serif);text-wrap:balance}
+.meta{margin:0;font-size:max(13px,1.1cqw);color:var(--gold)}
+.blurb{margin:.2cqw 0 .6cqw;font-size:max(13px,1.12cqw);color:#eadccb;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;flex-wrap:wrap;gap:.8cqw}
+.acts .btn{font-size:max(13px,1.08cqw);padding:0 max(14px,1.4cqw)}
+.wph{position:relative;overflow:hidden;border-radius:0 2.4cqw 2.4cqw 0}
+.wph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(164,142,122,.98),rgba(164,142,122,.5) 18%,rgba(164,142,122,0) 46%)}
+.wnote{grid-column:1/-1;display:grid;place-content:center;text-align:center;padding:3cqw;gap:8px}
+.wnote h2{margin:0;font:500 max(24px,3cqw)/1.1 var(--serif)}
+.wnote p{margin:0;color:var(--mut)}
+.slot{position:absolute;right:-5cqw;top:7cqw;width:14cqw;height:19.5cqw;pointer-events:none}
+.wall{position:absolute;left:61.5cqw;top:2.6cqw;display:flex;gap:1.1cqw;transform-origin:0 50%;transform:rotateY(-19deg);transform-style:preserve-3d}
+.col{display:flex;flex-direction:column;gap:1.1cqw;transform-style:preserve-3d}
+.col.a{width:9.8cqw}
+.col.b{width:11.6cqw;margin-top:3.4cqw;transform:translateZ(3cqw)}
+.tile{--r:0;position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border-radius:1.4cqw;overflow:hidden;border:1px solid rgba(255,238,214,.38);background:#6b5444;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1.2cqw 2.4cqw rgba(12,5,2,.45);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;animation:tin .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--r)*55ms)}
+@keyframes tin{from{opacity:0;transform:translateY(1.2cqw) translateZ(-2cqw)}}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .tile span{position:absolute;inset:auto 0 0;padding:2.6cqw .9cqw .8cqw;background:linear-gradient(rgba(30,16,8,0),rgba(30,16,8,.82));font-size:max(12px,1.02cqw);font-weight:500;line-height:1.2;text-align:left;color:#fff8ee}
+.tile span small{display:block;margin-top:.15cqw;font-size:max(11px,.88cqw);color:var(--gold)}
+.tile .tb{position:absolute;left:.7cqw;top:.7cqw;padding:.2cqw .7cqw;border-radius:999px;background:rgba(24,12,6,.82);font-size:max(10px,.8cqw);color:#f2c2b2}
+.tile:hover,.tile:focus-visible{transform:translateZ(1.6cqw) translateY(-.45cqw);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2.2cqw 3.6cqw rgba(12,5,2,.55)}
+.tile.away{visibility:hidden}
+.wempty{width:21cqw;padding:2cqw;border-radius:1.4cqw;border:1px dashed rgba(255,238,214,.35);color:var(--mut);font-size:max(13px,1.1cqw)}
+.fcard{position:absolute;z-index:20;display:flex;flex-direction:column;padding:0;border:1px solid rgba(255,250,236,.8);border-radius:1.6cqw;overflow:hidden;background:linear-gradient(170deg,#f7ecd9,#d9c3a1);color:#2a170e;text-align:left;transform-origin:0 0;box-shadow:0 2.6cqw 5cqw rgba(10,4,1,.6),0 0 0 6px rgba(231,204,149,.14);transition:transform .64s cubic-bezier(.2,.85,.22,1)}
+.fcard img{flex:1;width:100%;min-height:0;object-fit:cover;display:block}
+.fcard span{display:block;padding:.8cqw 1cqw .9cqw;font:600 max(15px,1.5cqw)/1.1 var(--serif)}
+.fcard small{display:block;font:500 max(11px,.85cqw)/1.3 var(--sans);color:#6b4a2e;margin-top:2px}
+.sk{opacity:.5}
+@media (max-width:820px){
+  .hero{display:block;place-items:normal;min-height:0;padding:118px 0 22px}
+  .room{inset:0;transform:none}
+  .stage{width:auto;aspect-ratio:auto;margin:0 16px;container-type:normal;perspective:none}
+  .world{position:static;transform:none!important;display:flex;flex-direction:column;gap:16px}
+  .tabs{position:static;max-width:none;flex-wrap:nowrap;transform:none;gap:8px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:none}
+  .pill{transform:none;font-size:15px;padding:0 20px;min-height:44px;flex:none}
+  .win{position:relative;left:auto;top:auto;width:auto;height:auto;border-radius:22px}
+  .pane{grid-template-columns:minmax(0,1fr)}
+  .wph{order:-1;aspect-ratio:16/10;border-radius:22px 22px 0 0}
+  .wph::after{background:linear-gradient(0deg,rgba(122,101,85,.9),rgba(122,101,85,0) 40%)}
+  .wtext{padding:4px 20px 22px;gap:8px}
+  .wtext h2{font-size:32px}.kick,.meta,.blurb{font-size:14px}.acts{gap:10px}.acts .btn{font-size:15px}
+  .slot{right:12px;top:12px;width:30%;height:auto;aspect-ratio:4/5}
+  .wall{position:static;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .col{display:contents}
+  .tile{order:var(--n);border-radius:16px;transform:none!important}
+  .tile.away{visibility:visible;opacity:.5;outline:2px solid var(--gold);outline-offset:2px}
+  .tile span{font-size:15px;padding:30px 12px 10px}.tile span small{font-size:13px}.tile .tb{font-size:12px;left:8px;top:8px;padding:2px 8px}
+  .wempty{grid-column:1/-1;width:auto;font-size:14px;padding:16px}
+  .fcard{border-radius:14px}.fcard span{font-size:15px;padding:6px 8px 8px}.fcard small{font-size:11px}
+}
+</style>
+<section class="hero" id="top" aria-labelledby="h1">
+  <h1 class="sr" id="h1">Jwahr Jewelry</h1>
+  <div class="room" aria-hidden="true"><img src="showroom.jpg" alt="" fetchpriority="high"></div>
+  <div class="stage" id="stage">
+    <div class="world" id="world">
+      <div class="tabs" id="tabs" role="group" aria-label="Design groups"></div>
+      <div class="win" id="win" aria-live="polite">
+        <div class="pane on" id="paneA"><div class="wnote"><h2>Opening the showroom…</h2><p>Loading the collection.</p></div></div>
+        <div class="pane" id="paneB"></div>
+        <div class="slot" id="slot"></div>
+      </div>
+      <div class="wall" id="wall" role="group" aria-label="Pieces"><div class="col a"></div><div class="col b"></div></div>
+    </div>
+    <button class="fcard" id="fcard" type="button" hidden></button>
+    <p class="whint off" id="whint" aria-hidden="true"></p>
+  </div>
+</section>
+
+<style>
+.cat{min-height:100svh;background:radial-gradient(110% 60% at 20% 0%,#36200f,var(--bg) 60%);padding:104px max(5vw,16px) 72px}
+.cin{max-width:1240px;margin:0 auto}
+.backl{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;border:0;background:none;color:var(--gold);font-size:14px;margin-bottom:6px}
+.backl:hover{text-decoration:underline;text-underline-offset:3px}
+.chead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-bottom:18px}
+.chead h2{margin:0;font:500 clamp(34px,4.4vw,54px)/1.05 var(--serif)}
+.chead h2:focus,.pinfo h2:focus{outline:none}
+.chead p{margin:4px 0 0;color:var(--mut)}
+.sort{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+select,input[type=text],input[type=number],input[type=search],textarea{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#2c1a10;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin}
+.chip{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#2b190f;color:var(--ink);font-size:14px}
+.chip small{color:var(--mut);margin-left:6px}
+.chip[aria-pressed=true]{background:linear-gradient(160deg,#f4e2bd,#d7b57a);color:#2a170e;border-color:transparent}
+.chip[aria-pressed=true] small{color:#5d3f24}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:22px 18px;margin-top:6px}
+.pc{display:block;align-self:start;padding:0;border:0;background:none;text-align:left;border-radius:18px}
+.pc .ph{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#3a2417;border:1px solid var(--line)}
+.pc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pc:hover img{transform:scale(1.04)}
+.pc.so img{filter:saturate(.45) brightness(.82)}
+.badge{position:absolute;left:12px;top:12px;padding:5px 11px;border-radius:999px;background:rgba(24,12,6,.82);border:1px solid rgba(255,236,210,.4);font-size:13px;font-weight:500}
+.pc h3{margin:12px 2px 2px;font:600 21px/1.15 var(--serif)}
+.pc p{display:flex;justify-content:space-between;gap:10px;margin:0 2px;font-size:15px}
+.pc .vp{display:block;margin:6px 2px 0;font-size:13px;color:var(--mut)}
+.pc:hover .vp{color:var(--gold)}
+.pr{white-space:nowrap;color:var(--gold)}
+.av{white-space:nowrap;color:#a9d3a0;font-size:14px}.av.out{color:#e3a796}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:18px}
+.sample{margin:26px 0 0;font-size:13px;color:var(--mut)}
+.pp{min-height:100svh;background:radial-gradient(90% 60% at 25% 10%,#3e2616,var(--bg) 62%);padding:96px max(5vw,16px) 72px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-bottom:18px;color:var(--mut);font-size:14px}
+.crumbs button{min-height:40px;padding:0 4px;border:0;background:none;color:var(--gold);font-size:14px}
+.crumbs button:hover{text-decoration:underline;text-underline-offset:3px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+.pimg{position:relative;aspect-ratio:1;border-radius:28px;overflow:hidden;border:1px solid rgba(255,236,210,.28);background:#3a2417;box-shadow:0 34px 80px rgba(0,0,0,.55)}
+.pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pinfo{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.pinfo .kick{font-size:15px;color:var(--mut)}
+.pinfo h2{margin:0;font:500 clamp(38px,4.6vw,60px)/1.02 var(--serif);text-wrap:balance}
+.pprice{margin:0;font-size:26px;color:var(--gold)}
+.chip2{align-self:flex-start;padding:5px 14px;border-radius:999px;border:1px solid rgba(169,211,160,.45);color:#bfe0b6;font-size:14px}
+.chip2.out{border-color:rgba(227,167,150,.5);color:#efb7a6}
+.pdesc{margin:0;font-size:17px;color:#eadccb;max-width:60ch}
+.spec{display:grid;grid-template-columns:max-content 1fr;gap:10px 22px;margin:6px 0;padding:16px 0;border-block:1px solid var(--line);font-size:15px}
+.spec dt{color:var(--mut)}.spec dd{margin:0}
+.pnote{margin:0;font-size:14px;color:var(--mut)}
+.rel{margin-top:clamp(40px,6vw,72px)}
+.rel h3{margin:0 0 14px;font:500 32px/1.1 var(--serif)}
+@media(max-width:820px){.cat{padding-top:126px}.pp{padding-top:118px}}
+@media(max-width:760px){.pgrid{grid-template-columns:1fr}.pimg{border-radius:22px}}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;z-index:90;transform:translateX(-50%);padding:12px 20px;border-radius:999px;background:#f4e2bd;color:#2a170e;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:calc(100vw - 32px)}
+.toast.bad{background:#f2c1b3}
+.ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(14,7,3,.72)}
+</style>
+<div class="bd" aria-hidden="true"><img src="showroom.jpg" alt=""></div>
+<main class="cat" id="catalog" aria-labelledby="cTitle" hidden>
+  <div class="cin">
+    <button class="backl" type="button" data-go="home">← Back to the showroom</button>
+    <div class="chead">
+      <div><h2 id="cTitle" tabindex="-1">Catalog</h2><p id="cCount"></p></div>
+      <label class="sort">Sort <select id="sort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by design"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+<main class="pp" id="product" aria-labelledby="pName" hidden>
+  <div class="cin">
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <div id="pBody"></div>
+    <section class="rel" id="rel" aria-labelledby="relT" hidden><h3 id="relT"></h3><div class="grid" id="relGrid"></div></section>
+  </div>
+</main>
+<footer>Jwahr Jewelry · Hand-finished pieces · Prices include taxes</footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<style>
+/* luxury finish: hairline champagne edges, deeper glass, serif names, soft image reveals */
+:root{--champ:#e9d3a4;--hair:rgba(233,211,164,.42);--hair2:rgba(233,211,164,.2)}
+body{background:#120a06}
+.top{background:linear-gradient(rgba(14,8,5,.92),rgba(14,8,5,.0))}
+body:not([data-view=home]) .top{background:rgba(16,9,6,.9);border-bottom:1px solid var(--hair2)}
+.brand b{background:linear-gradient(180deg,#fbeccc 10%,#d4ab68 60%,#f3dcae);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.3em;font-weight:500}
+.ct{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#cdb9a0}
+.ct[aria-selected=true]::after{height:1px;background:linear-gradient(90deg,transparent,var(--champ),transparent)}
+.btn{border-color:var(--hair);background:linear-gradient(160deg,rgba(255,240,220,.1),rgba(255,240,220,.02));letter-spacing:.04em}
+.btn.pri{background:linear-gradient(160deg,#f7e8c8,#dcbb80 55%,#c69c58);border-color:rgba(255,246,226,.8);box-shadow:0 8px 24px rgba(200,150,80,.25),inset 0 1px 0 rgba(255,255,255,.6)}
+.hero{background:#140b07}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,rgba(10,5,3,0) 55%,rgba(10,5,3,.55)),linear-gradient(rgba(10,5,3,.35),rgba(10,5,3,0) 18%,rgba(10,5,3,0) 80%,rgba(10,5,3,.5))}
+.stage{z-index:1}
+@media(min-width:821px){.tabs{flex-wrap:nowrap;gap:.6cqw;max-width:none}.pill{padding:.65cqw 1.25cqw;font-size:max(12px,.98cqw)}}
+.pill{border-color:var(--hair);background:linear-gradient(160deg,rgba(70,50,36,.78),rgba(28,18,12,.7));color:#f1e4cf;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,236,206,.22),0 1cqw 2.6cqw rgba(5,2,1,.45)}
+.pill:hover{background:linear-gradient(160deg,rgba(96,70,50,.82),rgba(40,27,18,.74))}
+.pill[aria-pressed=true]{background:linear-gradient(160deg,#f7e8c8,#d8b77c 60%,#c49a57);color:#24140b;border-color:rgba(255,248,232,.9)}
+.win{background:linear-gradient(150deg,rgba(150,128,108,.8),rgba(92,74,61,.84) 50%,rgba(46,34,27,.9));border-color:var(--hair);box-shadow:inset 0 1px 0 rgba(255,242,220,.34),0 4cqw 8cqw rgba(4,2,1,.7)}
+.win::before{content:"";position:absolute;inset:.8cqw;border:1px solid var(--hair2);border-radius:1.8cqw;pointer-events:none;z-index:2}
+.wph::after{background:linear-gradient(90deg,rgba(116,96,80,.97),rgba(116,96,80,.45) 20%,rgba(116,96,80,0) 50%),linear-gradient(0deg,rgba(20,12,8,.35),rgba(20,12,8,0) 40%)}
+.kick{text-transform:uppercase;letter-spacing:.2em;font-size:max(11px,.82cqw);color:var(--champ)}
+.wtext h2{font-weight:500;letter-spacing:.005em}
+.meta{color:#f0dcb3}
+.tile{border-color:var(--hair);background:#2a1a10;box-shadow:inset 0 1px 0 rgba(255,240,215,.3),0 1.4cqw 3cqw rgba(4,2,1,.55)}
+.tile span{font:600 max(13px,1.06cqw)/1.12 var(--serif);background:linear-gradient(rgba(16,9,5,0),rgba(16,9,5,.86));letter-spacing:.01em}
+.tile span small{font:500 max(11px,.85cqw)/1.3 var(--sans);letter-spacing:.06em;color:var(--champ)}
+.fcard{background:linear-gradient(170deg,#fbf3e4,#e3cfac);border-color:rgba(233,211,164,.95);box-shadow:0 3cqw 6cqw rgba(4,2,1,.7),0 0 0 1px rgba(255,250,236,.5),0 0 0 .5cqw rgba(233,211,164,.14)}
+.fcard span{font-weight:500}
+.tile img,.pc img,.wph img,.pimg img,.fcard img{opacity:0;transition:opacity .6s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+img.ld{opacity:1!important}
+.bd{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bd img{width:100%;height:100%;object-fit:cover;filter:blur(6px) brightness(.5);transform:scale(1.06)}
+.bd::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,8,5,.72),rgba(14,8,5,.9) 45%,rgba(14,8,5,.96))}
+body[data-view=home] .bd{display:none}
+.cat,.pp{position:relative;z-index:1;background:none}
+.chead h2,.pinfo h2{font-weight:500}
+.chip{border-color:var(--hair2);background:rgba(40,26,17,.7);letter-spacing:.03em}
+.chip[aria-pressed=true]{background:linear-gradient(160deg,#f7e8c8,#d8b77c);}
+.grid{gap:30px 22px}
+.pc .ph{aspect-ratio:1;border-radius:16px;border-color:var(--hair2);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:border-color .3s,box-shadow .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.pc:hover .ph{border-color:var(--hair);box-shadow:0 26px 60px rgba(0,0,0,.5);transform:translateY(-4px)}
+.pc h3{font-size:23px;font-weight:500;margin-top:14px}
+.pc .vp{letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:var(--champ);opacity:.75}
+.pc:hover .vp{opacity:1}
+.pimg{border-color:var(--hair);border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.pimg::after{content:"";position:absolute;inset:12px;border:1px solid rgba(255,244,222,.25);border-radius:14px;pointer-events:none}
+.pinfo .kick{font-size:12px}
+.spec{border-color:var(--hair2)}
+.crumbs{letter-spacing:.06em}
+footer{position:relative;z-index:1;background:#0f0805;border-top-color:var(--hair2);letter-spacing:.08em}
+.wall{top:1cqw;height:53cqw;align-items:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2cqw 2cqw 5cqw 1.2cqw;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 86%,transparent)}
+.wall::-webkit-scrollbar{display:none}
+.wall .col{flex:none}
+.whint{position:absolute;left:68cqw;bottom:1.2cqw;z-index:3;display:flex;align-items:center;gap:.5cqw;font-size:max(11px,.8cqw);letter-spacing:.16em;text-transform:uppercase;color:var(--champ);opacity:.85;pointer-events:none;transition:opacity .3s}
+.whint.off{opacity:0}
+@media(max-width:820px){.wall{height:auto;overflow:visible;padding:0;-webkit-mask-image:none;mask-image:none}.whint{display:none}}
+@media(max-width:820px){.ct{font-size:13px;letter-spacing:.1em}.kick{font-size:11px}.tile span{font-size:16px}}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.classList.add('ld')},true);
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb&&t.src!==t.dataset.fb){t.src=t.dataset.fb}else if(t.tagName==='IMG')t.classList.add('ld')},true);
+const DESK=matchMedia('(min-width: 821px) and (pointer: fine)');
+const S={cats:[],designs:[],products:[],store:{},view:'home',pid:null,prod:null,cat:null,design:null,returning:null,filter:null,sort:'new',ready:false,slow:false,noDb:false,err:false,db:null,assets:null,canEdit:false};
+const A={tab:'products',edit:null,q:'',fc:'',fs:'',dc:''};
+
+/* ---------- illustrated jewelry photos for items without an upload ---------- */
+const MET={gold:['#fff3c9','#e0b456','#8d611c'],rose:['#ffe3d4','#d8987b','#8e5845'],silver:['#ffffff','#c9cdd2','#7b8189']};
+const BGS={walnut:['#7a5039','#2b180f'],cream:['#f1e5d3','#b49a7c'],sage:['#ccd0bb','#767c68'],blush:['#f0d4c9','#a47b70'],slate:['#666a72','#22242a'],taupe:['#c4b3a1','#6a5a4c']};
+const artCache=new Map();
+function art(sp){
+  sp=sp&&typeof sp==='object'?sp:{};
+  const key=JSON.stringify([sp.k,sp.m,sp.b,sp.g]);
+  if(artCache.has(key))return artCache.get(key);
+  const m=MET[sp.m]||MET.gold,b=BGS[sp.b]||BGS.taupe,g=/^#[0-9a-f]{3,8}$/i.test(sp.g||'')?sp.g:'#eaf3ff';
+  const Q=(a,c,e,t)=>[(1-t)**2*a[0]+2*(1-t)*t*c[0]+t*t*e[0],(1-t)**2*a[1]+2*(1-t)*t*c[1]+t*t*e[1]];
+  const L=(d,w=3)=>`<path d="${d}" fill="none" stroke="url(#mt)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const G=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gm)" stroke="url(#mt)" stroke-width="${Math.max(1.2,r*.2)}"/><circle cx="${x-r*.32}" cy="${y-r*.34}" r="${r*.26}" fill="#fff" opacity=".85"/>`;
+  const P=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#pr)"/>`;
+  const D=(x,y,s)=>`<path d="M${x-s} ${y}l${s*.45} ${-s*.55}h${s*1.1}l${s*.45} ${s*.55}l${-s} ${s*1.15}z" fill="url(#gm)" stroke="#fff" stroke-opacity=".7"/><path d="M${x-s} ${y}h${s*2}M${x-s*.55} ${y-s*.55}L${x} ${y+s*1.15}L${x+s*.55} ${y-s*.55}" stroke="#fff" stroke-opacity=".5" fill="none"/>`;
+  const T=(x,y,r)=>`<path d="M${x} ${y-r*1.6}C${x+r*.2} ${y-r*.9} ${x+r} ${y-r*.3} ${x+r} ${y+r*.2}A${r} ${r} 0 1 1 ${x-r} ${y+r*.2}C${x-r} ${y-r*.3} ${x-r*.2} ${y-r*.9} ${x} ${y-r*1.6}Z" fill="url(#gm)" stroke="url(#mt)" stroke-width="1.6"/><circle cx="${x-r*.35}" cy="${y-r*.1}" r="${r*.22}" fill="#fff" opacity=".8"/>`;
+  const R=(cx,cy,rx,ry,w)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="url(#mt)" stroke-width="${w}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx-w/2+1}" ry="${ry-w/2+1}" fill="none" stroke="${m[2]}" stroke-opacity=".6" stroke-width="1.5"/>`;
+  const chain=y=>`M166 196Q200 ${2*y-196} 234 196`;
+  const bust='<path d="M36 400C52 318 118 282 160 268L166 150Q200 132 234 150L240 268C282 282 348 318 364 400Z" fill="url(#vv)"/><ellipse cx="200" cy="150" rx="34" ry="8" fill="#000" opacity=".3"/>';
+  const shadow=(y,rx)=>`<ellipse cx="200" cy="${y}" rx="${rx}" ry="${rx*.17}" fill="#000" opacity=".3"/>`;
+  const stand='<rect x="92" y="112" width="216" height="8" rx="4" fill="#2a1a12"/><rect x="196" y="120" width="8" height="200" fill="#2a1a12"/><ellipse cx="200" cy="322" rx="62" ry="11" fill="#1d120c"/>';
+  const cushion='<rect x="62" y="140" width="276" height="160" rx="34" fill="url(#vv)"/>';
+  const pair=f=>f(140)+f(260);
+  const ell=(n,cx,cy,rx,ry,f)=>{let s='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2;s+=f(cx+rx*Math.cos(a),cy+ry*Math.sin(a),a)}return s};
+  let o='';
+  switch(sp.k){
+    case 'choker':o=bust+L('M166 186Q200 222 234 186',10);for(let t=.18;t<.85;t+=.16){const[x,y]=Q([166,186],[200,222],[234,186],t);o+=G(x.toFixed(1),y.toFixed(1),4.5)}break;
+    case 'pearls':o=bust;for(let i=0;i<=18;i++){const[x,y]=Q([158,200],[200,372],[242,200],i/18);o+=P(x.toFixed(1),y.toFixed(1),7.6)}break;
+    case 'layered':o=bust+L(chain(232),1.6)+L(chain(262),2.2)+L(chain(298),1.6)+G(200,262,6)+'<rect x="186" y="294" width="28" height="7" rx="3" fill="url(#mt)"/>';break;
+    case 'locket':o=bust+L(chain(270),2)+'<circle cx="200" cy="274" r="4" fill="none" stroke="url(#mt)" stroke-width="2.5"/>'+`<ellipse cx="200" cy="302" rx="19" ry="24" fill="url(#mt)"/><ellipse cx="200" cy="302" rx="12" ry="16" fill="none" stroke="${m[2]}" stroke-width="1.6"/>`;break;
+    case 'lariat':o=bust+L(chain(255),2)+L('M200 255V318',2)+T(200,336,9);break;
+    case 'collar':o=bust;for(let j=0;j<4;j++)o+=L(chain(226+j*17),2.2);for(let t=.08;t<.95;t+=.084){const[x,y]=Q([166,196],[200,2*277-196],[234,196],t);o+=G(x.toFixed(1),(y+4).toFixed(1),5)}break;
+    case 'bangle':o=shadow(320,140)+`<ellipse cx="200" cy="232" rx="118" ry="52" fill="none" stroke="url(#mt)" stroke-width="15"/><ellipse cx="200" cy="254" rx="110" ry="46" fill="none" stroke="url(#mt)" stroke-width="8"/>`;break;
+    case 'tennis':o=shadow(320,140)+'<ellipse cx="200" cy="232" rx="118" ry="52" fill="none" stroke="url(#mt)" stroke-width="3"/>'+ell(26,200,232,118,52,(x,y)=>G(x.toFixed(1),y.toFixed(1),6.4));break;
+    case 'charm':o=shadow(330,140)+'<ellipse cx="200" cy="226" rx="118" ry="52" fill="none" stroke="url(#mt)" stroke-width="4"/>';[.25,.36,.5,.64,.75].forEach((f,i)=>{const a=f*Math.PI,x=(200+118*Math.cos(a)).toFixed(1),y=226+52*Math.sin(a);o+=L(`M${x} ${y.toFixed(1)}V${(y+18).toFixed(1)}`,1.6)+(i%2?`<circle cx="${x}" cy="${(y+27).toFixed(1)}" r="9" fill="url(#mt)"/>`:G(x,(y+26).toFixed(1),7.5))});break;
+    case 'cuff':o=shadow(320,140)+L('M95 238A105 54 0 1 1 305 238',30)+L('M95 238A105 54 0 1 1 305 238',2).replace('url(#mt)',m[2])+G(200,184,9)+G(164,189,6)+G(236,189,6);break;
+    case 'link':o=shadow(320,140)+ell(18,200,232,116,52,(x,y,a)=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="13" ry="7.5" transform="rotate(${(Math.atan2(52*Math.cos(a),-116*Math.sin(a))*180/Math.PI).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="none" stroke="url(#mt)" stroke-width="4.5"/>`);break;
+    case 'solitaire':o=shadow(330,95)+R(200,250,70,70,13)+L('M186 186L191 166M214 186L209 166',4)+D(200,168,26);break;
+    case 'band':o=shadow(330,110)+R(176,250,66,66,18)+R(228,242,66,66,12);break;
+    case 'cocktail':o=shadow(330,95)+R(200,262,64,62,12)+ell(14,200,178,34,34,(x,y)=>G(x.toFixed(1),y.toFixed(1),5))+G(200,178,23);break;
+    case 'stack':o=shadow(330,95)+R(200,236,70,64,6)+R(200,252,70,64,6)+R(200,268,70,64,6)+G(200,188,5)+G(184,191,3.5)+G(216,191,3.5);break;
+    case 'signet':o=shadow(330,95)+R(200,258,64,64,14)+'<rect x="164" y="166" width="72" height="46" rx="21" fill="url(#mt)"/>'+(sp.g?`<ellipse cx="200" cy="189" rx="24" ry="14" fill="${g}"/>`:`<ellipse cx="200" cy="189" rx="20" ry="12" fill="none" stroke="${m[2]}" stroke-width="2"/>`);break;
+    case 'studs':o=cushion+pair(x=>ell(10,x,220,31,31,(a,c)=>`<circle cx="${a.toFixed(1)}" cy="${c.toFixed(1)}" r="4.5" fill="url(#mt)"/>`)+G(x,220,21));break;
+    case 'hoops':o=stand+pair(x=>L(`M${x} 120V134`,2)+`<ellipse cx="${x}" cy="196" rx="40" ry="62" fill="none" stroke="url(#mt)" stroke-width="8"/>`);break;
+    case 'climber':o=cushion+pair(x=>{let s='';for(let i=0;i<6;i++){const[a,c]=Q([x-16,166],[x+42,215],[x+4,282],i/5);s+=G(a.toFixed(1),c.toFixed(1),(10-i*1.2).toFixed(1))}return s});break;
+    case 'chandelier':o=stand+pair(x=>{let s=L(`M${x} 120V134`,2)+G(x,141,7);for(let i=0;i<5;i++){const ex=x+(i-2)*17,ey=200+(2-Math.abs(i-2))*16;s+=L(`M${x} 148L${ex} ${ey}`,1.4)+G(ex,ey+6,5.5)}return s+T(x,262,10)});break;
+    case 'drops':o=stand+pair(x=>L(`M${x} 120V146`,2)+G(x,152,7)+L(`M${x} 159V196`,1.6)+T(x,222,15));break;
+    default:o=bust+L(chain(285),2.2)+'<circle cx="200" cy="289" r="4" fill="none" stroke="url(#mt)" stroke-width="2.5"/>'+T(200,314,13);
+  }
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="bg" cx=".5" cy=".36" r=".85"><stop offset="0" stop-color="${b[0]}"/><stop offset="1" stop-color="${b[1]}"/></radialGradient><linearGradient id="mt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="46" y2="46" spreadMethod="reflect"><stop offset="0" stop-color="${m[0]}"/><stop offset=".5" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient><radialGradient id="gm" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="${g}"/><stop offset="1" stop-color="${g}" stop-opacity=".78"/></radialGradient><radialGradient id="pr" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#eadfcb"/><stop offset="1" stop-color="#b3a48c"/></radialGradient><linearGradient id="vv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a342a"/><stop offset="1" stop-color="#1c120e"/></linearGradient></defs><rect width="400" height="400" fill="url(#bg)"/><ellipse cx="200" cy="60" rx="220" ry="130" fill="#fff" opacity=".1"/>${o}</svg>`;
+  const uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  artCache.set(key,uri);return uri;
+}
+const catOf=id=>S.cats.find(c=>c.id===id);
+const desOf=id=>S.designs.find(d=>d.id===id);
+function src(it,fallbackFrom){
+  if(it&&typeof it.img==='string'&&/^[\w.-]+$/.test(it.img))return 'images/'+it.img;
+  if(it&&typeof it.imageId==='string'&&it.imageId)return '/_blob/'+encodeURIComponent(it.imageId);
+  return art((it&&it.art)||(fallbackFrom&&fallbackFrom.art));
+}
+
+/* ---------- derived data ---------- */
+const byOrder=(a,b)=>(Number(a.order)||0)-(Number(b.order)||0)||String(a.name).localeCompare(String(b.name));
+const byHero=(a,b)=>(a.featured?Number(a.heroOrder)||99:999)-(b.featured?Number(b.heroOrder)||99:999)||String(a.name).localeCompare(String(b.name));
+const visCats=()=>S.cats.filter(c=>c.visible!==false).sort(byOrder);
+const live=p=>p.published!==false&&p.status!=='archived'&&typeof p.price==='number';
+const liveIn=(cid,did)=>S.products.filter(p=>live(p)&&p.categoryId===cid&&(!did||p.designId===did));
+const heroDesigns=cid=>S.designs.filter(d=>d.categoryId===cid&&d.visible!==false&&d.featured).sort(byHero).slice(0,8);
+const filterDesigns=cid=>S.designs.filter(d=>d.categoryId===cid&&d.visible!==false).sort(byHero);
+const byShelf=(a,b)=>(a.status==='sold_out')-(b.status==='sold_out')||(Number(b.createdAt)||0)-(Number(a.createdAt)||0);
+const wallProducts=()=>S.cat?liveIn(S.cat,S.design).sort(byShelf):[];
+const pieces=n=>n===1?'1 piece':n+' pieces';
+const avail=p=>p.status==='sold_out'?'Sold out':'In stock';
+function money(n){const c=/^[A-Z]{3}$/.test(S.store.currency||'')?S.store.currency:'MYR';try{return new Intl.NumberFormat('en',{style:'currency',currency:c,maximumFractionDigits:n%1?2:0}).format(n)}catch{return c+' '+Number(n).toFixed(2)}}
+const prodOf=id=>S.products.find(p=>p.id===id);
+
+/* ---------- render ---------- */
+const ctabs=$('#ctabs'),tabs=$('#tabs'),win=$('#win'),wall=$('#wall'),colA=wall.querySelector('.a'),colB=wall.querySelector('.b'),fc=$('#fcard'),slot=$('#slot'),stage=$('#stage');
+let raf=0;const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+const setHTML=(el,html)=>{if(el._h!==html){el._h=html;el.innerHTML=html;return true}return false};
+
+function render(){
+  const cats=visCats();
+  if(!cats.some(c=>c.id===S.cat))S.cat=cats[0]?.id||null;
+  if(S.design&&!heroDesigns(S.cat).some(d=>d.id===S.design)){hideCard();S.design=null}
+  if(S.prod&&!wallProducts().some(p=>p.id===S.prod))hideCard();
+  if(S.filter&&!filterDesigns(S.cat).some(d=>d.id===S.filter))S.filter=null;
+  renderCatTabs(cats);
+  if(S.view==='home'){renderPills();renderWall();renderWin()}
+  if(S.view==='catalog')renderCatalog();
+  if(S.view==='product')renderProduct();
+}
+function renderCatTabs(cats){
+  setHTML(ctabs,cats.map(c=>`<button role="tab" class="ct" type="button" data-cat="${esc(c.id)}" aria-selected="${c.id===S.cat}" tabindex="${c.id===S.cat?0:-1}">${esc(c.name)}</button>`).join(''));
+}
+function renderPills(){
+  setHTML(tabs,heroDesigns(S.cat).map((d,i)=>`<button class="pill" type="button" style="--i:${Math.min(i,6)}" data-design="${esc(d.id)}" aria-pressed="${d.id===S.design}">${esc(d.name)}</button>`).join(''));
+}
+function renderWall(){
+  const ps=wallProducts(),c=catOf(S.cat);
+  const t=(p,i)=>{const d=desOf(p.designId);return `<button class="tile${p.id===S.prod||p.id===S.returning?' away':''}" type="button" data-prod="${esc(p.id)}" aria-pressed="${p.id===S.prod}" style="--r:${Math.min(i>>1,6)};--n:${i}"><img src="${src(p,d||c)}" alt=""><span>${esc(p.name)}<small>${esc(money(p.price))}</small></span>${p.status==='sold_out'?'<em class="tb">Sold out</em>':''}</button>`};
+  const empty=S.ready&&c&&!ps.length?`<p class="wempty">${S.design?'No pieces in this design yet.':'No pieces in this category yet.'}</p>`:'';
+  const scope=S.cat+'|'+(S.design||'');if(wall._scope!==scope){wall._scope=scope;wall.scrollTop=0}
+  setHTML(colA,empty+ps.map((p,i)=>i%2?'':t(p,i)).join(''));
+  setHTML(colB,ps.map((p,i)=>i%2?t(p,i):'').join(''));
+  const hint=$('#whint');hint.textContent=ps.length>6?`${ps.length} pieces · scroll for more ↓`:'';wall._many=ps.length>6;hint.classList.toggle('off',!wall._many||wall._end);
+  wall.setAttribute('aria-label',S.design?'Pieces in '+(desOf(S.design)?.name||''):'Pieces in '+(c?.name||'the collection'));
+}
+let winKey='',paneOn=$('#paneA'),paneOff=$('#paneB');
+function renderWin(){
+  let key,html;
+  const c=catOf(S.cat),d=S.design&&desOf(S.design),p=S.prod&&prodOf(S.prod);
+  if(S.noDb){key='nodb';html='<div class="wnote"><h2>The collection is resting</h2><p>Sign in to claude.ai to browse Jwahr Jewelry.</p></div>'}
+  else if(S.err){key='err';html='<div class="wnote"><h2>We could not open the collection</h2><p>Please try again a little later.</p></div>'}
+  else if(!S.ready){key='load';html=`<div class="wnote"><h2>Opening the showroom…</h2><p>${S.slow?'The collection is taking longer than usual to load.':'Loading the collection.'}</p></div>`}
+  else if(!c){key='none';html=`<div class="wnote"><h2>The showroom is being arranged</h2><p>${S.canEdit?'Open Manage catalog to add your first category.':'New pieces arrive soon.'}</p></div>`}
+  else if(p){key='p:'+p.id;const pd=desOf(p.designId);
+    html=`<div class="wtext"><p class="kick">${esc(c.name)}${pd?' · '+esc(pd.name):''}</p><h2>${esc(p.name)}</h2><p class="meta">${esc(money(p.price))} · ${avail(p)}</p><p class="blurb">${esc(p.description||pd?.blurb||c.blurb||'')}</p><div class="acts"><button class="btn pri" type="button" data-act="product">View product</button><button class="btn" type="button" data-act="back">Back</button></div></div><div class="wph"><img src="${src(p,pd||c)}" alt="${esc(p.name)}"></div>`}
+  else if(d){key='d:'+d.id;const n=liveIn(c.id,d.id).length;
+    html=`<div class="wtext"><p class="kick">${esc(c.name)} · Design</p><h2>${esc(d.name)}</h2><p class="meta">${pieces(n)}</p><p class="blurb">${esc(d.blurb||c.blurb||'')}</p><div class="acts"><button class="btn pri" type="button" data-act="viewall">View all ${esc(d.name)}</button><button class="btn" type="button" data-act="back">Back</button></div></div><div class="wph"><img src="${src(d,c)}" alt="${esc(d.name)}"></div>`}
+  else{key='c:'+c.id;const n=liveIn(c.id).length;
+    html=`<div class="wtext"><p class="kick">Jwahr Jewelry · Collection</p><h2>${esc(c.name)}</h2><p class="meta">${pieces(n)}</p><p class="blurb">${esc(c.blurb||'')}</p><div class="acts"><button class="btn pri" type="button" data-act="browse">Browse all ${esc(c.name)}</button></div></div><div class="wph"><img src="${src(c)}" alt="${esc(c.name)}"></div>`}
+  if(key!==winKey){
+    winKey=key;paneOff.innerHTML=html;paneOff._h=html;
+    paneOff.classList.add('on');paneOn.classList.remove('on');
+    [paneOn,paneOff]=[paneOff,paneOn];
+  }else setHTML(paneOn,html);
+  if(p&&!fc.hidden)fillCard(p);
+}
+
+/* ---------- floating card ---------- */
+function fillCard(p){
+  setHTML(fc,`<img src="${src(p,desOf(p.designId)||catOf(p.categoryId))}" alt=""><span>${esc(p.name)}<small>${esc(money(p.price))} · View product</small></span>`);
+  fc.setAttribute('aria-label','View product: '+(p.name||''));
+}
+function slotRect(){const st=stage.getBoundingClientRect(),sl=slot.getBoundingClientRect();return{x:sl.left-st.left,y:sl.top-st.top,w:sl.width,h:sl.height,sl}}
+function placeCard(){const r=slotRect();Object.assign(fc.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});return r}
+function openCard(tile,p){
+  fillCard(p);fc.hidden=false;
+  const r=placeCard();
+  tile&&tile.classList.add('away');
+  if(RM.matches||!tile){fc.style.transform='none';return}
+  const t=tile.getBoundingClientRect();
+  fc.style.transition='none';
+  fc.style.transform=`translate(${t.left-r.sl.left}px,${t.top-r.sl.top}px) scale(${t.width/r.w},${t.height/r.h})`;
+  void fc.offsetWidth;
+  fc.style.transition='';fc.style.transform='none';
+}
+function hideCard(){S.prod=null;S.returning=null;fc.hidden=true;fc.style.transform='';fc._h='';wall.querySelectorAll('.tile.away').forEach(t=>t.classList.remove('away'))}
+function returnCard(){
+  const id=S.prod;S.prod=null;
+  const tile=wall.querySelector(`[data-prod="${CSS.escape(id)}"]`);
+  if(RM.matches||!tile||fc.hidden){hideCard();return}
+  S.returning=id;
+  const t=tile.getBoundingClientRect(),f=fc.getBoundingClientRect();
+  fc.style.transform=`translate(${t.left-f.left}px,${t.top-f.top}px) scale(${t.width/f.width},${t.height/f.height})`;
+  let done=false;const fin=()=>{if(done)return;done=true;if(S.returning===id){S.returning=null;fc.hidden=true;fc.style.transform='';fc._h='';wall.querySelector(`[data-prod="${CSS.escape(id)}"]`)?.classList.remove('away')}};
+  fc.addEventListener('transitionend',fin,{once:true});setTimeout(fin,800);
+}
+
+/* ---------- pages ---------- */
+const VIEWS={home:'#top',catalog:'#catalog',product:'#product'};
+function route(){
+  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}
+  if(h==='catalog')show('catalog');
+  else if(h.startsWith('product-')){S.pid=h.slice(8);show('product')}
+  else show('home')
+}
+function go(v,id){
+  const h=v==='catalog'?'#catalog':v==='product'?(/^[A-Za-z0-9_-]{1,150}$/.test(id)?'#product-'+id:null):'#';
+  if(h===null){S.pid=id;show('product');return}
+  if(location.hash===h||(h==='#'&&!location.hash.slice(1)))route();else location.hash=h;
+}
+function show(v){
+  const prev=S.view;S.view=v;document.body.dataset.view=v;
+  for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;
+  if(v!=='home')hideCard();
+  if(v==='product'){const p=prodOf(S.pid);if(p&&p.categoryId!==S.cat){S.cat=p.categoryId;S.design=null}}
+  render();
+  if(prev!==v||v==='product'){scrollTo(0,0);(v==='catalog'?$('#cTitle'):v==='product'?$('#pName'):null)?.focus({preventScroll:true})}
+}
+
+/* ---------- actions ---------- */
+function selectCat(id,focus){
+  if(id!==S.cat){hideCard();S.cat=id;S.design=null;S.filter=null}
+  if(S.view==='product')go('catalog');else render();
+  if(focus)ctabs.querySelector(`[data-cat="${CSS.escape(id)}"]`)?.focus();
+}
+function selectDesign(id){
+  hideCard();S.design=S.design===id?null:id;render();
+}
+function selectProduct(id,tile){
+  if(S.prod===id)return;
+  if(S.returning){const r=S.returning;S.returning=null;wall.querySelector(`[data-prod="${CSS.escape(r)}"]`)?.classList.remove('away')}
+  if(S.prod)hideCard();
+  const p=prodOf(id);if(!p)return;
+  S.prod=id;renderWin();openCard(tile,p);
+  wall.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.prod===id));
+}
+function back(){
+  if(S.prod)returnCard();else S.design=null;
+  render();(tabs.querySelector('[aria-pressed=true]')||ctabs.querySelector('[aria-selected=true]'))?.focus({preventScroll:true});
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-cat],[data-design],[data-act],[data-chip],[data-crumb],[data-prod],[data-open],[data-go],#fcard,#manage');
+  if(!t||t.closest('#admin'))return;
+  if(t.dataset.go!=null){e.preventDefault();if(t.dataset.go==='catalog'&&t.closest('.top')){S.filter=null}go(t.dataset.go)}
+  else if(t.dataset.cat!=null)selectCat(t.dataset.cat);
+  else if(t.dataset.design!=null)selectDesign(t.dataset.design);
+  else if(t.dataset.prod!=null)selectProduct(t.dataset.prod,t);
+  else if(t.dataset.open!=null)go('product',t.dataset.open);
+  else if(t.id==='fcard'||t.dataset.act==='product'){if(S.prod)go('product',S.prod)}
+  else if(t.dataset.act==='viewall'){S.filter=S.design;go('catalog')}
+  else if(t.dataset.act==='browse'){S.filter=null;go('catalog')}
+  else if(t.dataset.act==='back')back();
+  else if(t.dataset.chip!=null){S.filter=t.dataset.chip||null;render()}
+  else if(t.dataset.crumb!=null){S.filter=t.dataset.crumb||null;go('catalog')}
+});
+ctabs.addEventListener('keydown',e=>{
+  const ids=visCats().map(c=>c.id),i=ids.indexOf(S.cat);if(i<0)return;
+  let j=null;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%ids.length;
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+ids.length)%ids.length;
+  else if(e.key==='Home')j=0;else if(e.key==='End')j=ids.length-1;
+  if(j!=null){e.preventDefault();selectCat(ids[j],true)}
+});
+$('#sort').addEventListener('change',e=>{S.sort=e.target.value;renderCatalog()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.view==='home'&&(S.prod||S.design))back()});
+addEventListener('hashchange',route);
+wall.addEventListener('scroll',()=>{wall._end=wall.scrollTop>40;$('#whint').classList.toggle('off',!wall._many||wall._end)},{passive:true});
+
+/* parallax: pointer position only, no layout reads */
+{const hero=$('#top');let vw=innerWidth,vh=innerHeight,px=0,py=0,pending=0;
+ addEventListener('resize',()=>{vw=innerWidth;vh=innerHeight;if(!fc.hidden&&S.prod)requestAnimationFrame(placeCard)});
+ hero.addEventListener('pointermove',e=>{if(!DESK.matches||RM.matches)return;px=e.clientX/vw-.5;py=e.clientY/vh-.5;if(!pending)pending=requestAnimationFrame(()=>{pending=0;hero.style.setProperty('--px',px.toFixed(3));hero.style.setProperty('--py',py.toFixed(3))})});
+ hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--px',0);hero.style.setProperty('--py',0)});}
+
+/* ---------- catalog page ---------- */
+const card=p=>{const c=catOf(p.categoryId),so=p.status==='sold_out';return `<button class="pc${so?' so':''}" type="button" data-open="${esc(p.id)}" aria-label="View product: ${esc(p.name)}"><div class="ph"><img src="${src(p,desOf(p.designId)||c)}" alt="" loading="lazy">${so?'<span class="badge">Sold out</span>':''}</div><h3>${esc(p.name)}</h3><p><span class="pr">${esc(money(p.price))}</span><span class="av${so?' out':''}">${avail(p)}</span></p><span class="vp">View product →</span></button>`};
+function renderCatalog(){
+  const c=catOf(S.cat);
+  $('#cTitle').textContent=c?c.name:'Catalog';
+  const all=c?liveIn(c.id):[];
+  let list=S.filter?all.filter(p=>p.designId===S.filter):all.slice();
+  const f=S.filter&&desOf(S.filter);
+  $('#cCount').textContent=!S.ready?'Loading the collection…':c?(f?`${pieces(list.length)} in ${f.name}`:`${pieces(all.length)} in ${c.name}`):'';
+  const ds=c?filterDesigns(c.id):[];
+  setHTML($('#chips'),c&&ds.length?`<button class="chip" type="button" data-chip="" aria-pressed="${!S.filter}">All designs<small>${all.length}</small></button>`+ds.map(d=>`<button class="chip" type="button" data-chip="${esc(d.id)}" aria-pressed="${d.id===S.filter}">${esc(d.name)}<small>${all.filter(p=>p.designId===d.id).length}</small></button>`).join(''):'');
+  const k=S.sort;
+  list.sort((a,b)=>k==='low'?a.price-b.price:k==='high'?b.price-a.price:(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+  setHTML($('#grid'),!S.ready?'':list.length?list.map(card).join(''):`<p class="empty" style="grid-column:1/-1">${c?(f?'No pieces in this design right now.':'No pieces in this category yet.'):'Nothing to show yet.'}</p>`);
+}
+
+/* ---------- product page ---------- */
+function renderProduct(){
+  const p=prodOf(S.pid),ok=p&&live(p);
+  const c=p&&catOf(p.categoryId),d=p&&desOf(p.designId);
+  setHTML($('#crumbs'),`<button type="button" data-go="home">Showroom</button><span aria-hidden="true">/</span>${c?`<button type="button" data-crumb="">${esc(c.name)}</button>`:'<button type="button" data-go="catalog">Catalog</button>'}${d?`<span aria-hidden="true">/</span><button type="button" data-crumb="${esc(d.id)}">${esc(d.name)}</button>`:''}`);
+  let html;
+  if(!S.ready)html='<div class="pinfo"><h2 id="pName" tabindex="-1">Loading…</h2></div>';
+  else if(!ok)html='<div class="pinfo"><h2 id="pName" tabindex="-1">This piece is no longer available</h2><p class="pdesc">It may have sold or been retired from the collection.</p><div class="acts"><button class="btn pri" type="button" data-go="catalog">Browse the catalog</button></div></div>';
+  else{const so=p.status==='sold_out';
+    html=`<div class="pgrid"><div class="pimg"><img src="${src(p,d||c)}" alt="${esc(p.name)}"></div><div class="pinfo"><p class="kick">${esc(c?.name||'')}${d?' · '+esc(d.name):''}</p><h2 id="pName" tabindex="-1">${esc(p.name)}</h2><p class="pprice">${esc(money(p.price))}</p><span class="chip2${so?' out':''}">${avail(p)}</span><p class="pdesc">${esc(p.description||d?.blurb||c?.blurb||'')}</p><dl class="spec"><dt>Category</dt><dd>${esc(c?.name||'—')}</dd><dt>Design</dt><dd>${esc(d?.name||'—')}</dd><dt>Availability</dt><dd>${so?'Sold out — ask about a remake':'In stock, ready to ship'}</dd><dt>Reference</dt><dd>${esc(String(p.id).toUpperCase())}</dd></dl><div class="acts"><button class="btn pri" type="button" data-crumb="${esc(d?.id||'')}">Back to ${esc(d?.name||c?.name||'catalog')}</button><button class="btn" type="button" data-go="home">Showroom</button></div><p class="pnote">Each piece is hand-finished in our atelier.</p></div></div>`}
+  const had=$('#pName');const focused=document.activeElement===had;
+  if(setHTML($('#pBody'),html)&&focused)$('#pName')?.focus({preventScroll:true});
+  const rel=ok?S.products.filter(x=>live(x)&&x.id!==p.id&&(d?x.designId===d.id:x.categoryId===p.categoryId)).sort(byShelf).slice(0,4):[];
+  $('#rel').hidden=!rel.length;
+  if(rel.length){$('#relT').textContent='More from '+(d?.name||c?.name||'the collection');setHTML($('#relGrid'),rel.map(card).join(''))}
+}
+
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3600)}
+
+/* ---------- catalog data (static showcase copy) ---------- */
+const DATA={"cats": [{"name": "Necklaces", "order": 0, "visible": true, "blurb": "Pendants, pearls and fine chains, hand-finished in our atelier.", "art": {"k": "collar", "m": "gold", "b": "walnut", "g": "#2f8f7a"}, "createdAt": 1765100000000, "id": "necklaces", "img": "cat--necklaces.jpg"}, {"name": "Bracelets", "order": 1, "visible": true, "blurb": "Bangles, tennis lines and charm chains made to be stacked.", "art": {"k": "tennis", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "bracelets", "img": "cat--bracelets.jpg"}, {"name": "Rings", "order": 2, "visible": true, "blurb": "Solitaires, bands and cocktail rings, sized to order.", "art": {"k": "cocktail", "m": "gold", "b": "walnut", "g": "#9b2335"}, "createdAt": 1765100000000, "id": "rings", "img": "cat--rings.jpg"}, {"name": "Earrings", "order": 3, "visible": true, "blurb": "Studs, hoops and drops that catch the light.", "art": {"k": "chandelier", "m": "rose", "b": "taupe", "g": "#7fb7d9"}, "createdAt": 1765100000000, "id": "earrings", "img": "cat--earrings.jpg"}], "designs": [{"name": "Pendants", "categoryId": "necklaces", "blurb": "A single stone suspended on a whisper-fine chain.", "visible": true, "featured": true, "heroOrder": 1, "art": {"k": "pendant", "m": "gold", "b": "taupe", "g": "#2f8f7a"}, "createdAt": 1765100000000, "id": "n-pendants", "img": "des--n-pendants.jpg"}, {"name": "Chokers", "categoryId": "necklaces", "blurb": "Close-fitting collars that sit right at the collarbone.", "visible": true, "featured": true, "heroOrder": 2, "art": {"k": "choker", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "n-chokers", "img": "des--n-chokers.jpg"}, {"name": "Pearl Necklaces", "categoryId": "necklaces", "blurb": "Hand-knotted strands of cultured pearls.", "visible": true, "featured": true, "heroOrder": 3, "art": {"k": "pearls", "m": "gold", "b": "blush"}, "createdAt": 1765100000000, "id": "n-pearls", "img": "des--n-pearls.jpg"}, {"name": "Layered Chains", "categoryId": "necklaces", "blurb": "Fine chains cut to sit together at three lengths.", "visible": true, "featured": true, "heroOrder": 4, "art": {"k": "layered", "m": "gold", "b": "cream", "g": "#c0392b"}, "createdAt": 1765100000000, "id": "n-layered", "img": "des--n-layered.jpg"}, {"name": "Lockets", "categoryId": "necklaces", "blurb": "Hinged keepsakes, engraved by hand on request.", "visible": true, "featured": true, "heroOrder": 5, "art": {"k": "locket", "m": "rose", "b": "taupe"}, "createdAt": 1765100000000, "id": "n-lockets", "img": "des--n-lockets.jpg"}, {"name": "Lariats", "categoryId": "necklaces", "blurb": "Open-ended Y-chains finished with a single drop.", "visible": true, "featured": true, "heroOrder": 6, "art": {"k": "lariat", "m": "silver", "b": "walnut", "g": "#6a5acd"}, "createdAt": 1765100000000, "id": "n-lariats", "img": "des--n-lariats.jpg"}, {"name": "Bridal Collars", "categoryId": "necklaces", "blurb": "Statement collars made for the wedding day.", "visible": true, "featured": false, "heroOrder": 7, "art": {"k": "collar", "m": "gold", "b": "cream", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "n-collars", "img": "des--n-collars.jpg"}, {"name": "Bangles", "categoryId": "bracelets", "blurb": "Solid hoops polished to a mirror finish.", "visible": true, "featured": true, "heroOrder": 1, "art": {"k": "bangle", "m": "gold", "b": "walnut"}, "createdAt": 1765100000000, "id": "b-bangles", "img": "des--b-bangles.jpg"}, {"name": "Tennis Bracelets", "categoryId": "bracelets", "blurb": "An unbroken line of claw-set stones.", "visible": true, "featured": true, "heroOrder": 2, "art": {"k": "tennis", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "b-tennis", "img": "des--b-tennis.jpg"}, {"name": "Charm Bracelets", "categoryId": "bracelets", "blurb": "Chains hung with small stories.", "visible": true, "featured": true, "heroOrder": 3, "art": {"k": "charm", "m": "rose", "b": "blush", "g": "#d4566b"}, "createdAt": 1765100000000, "id": "b-charm", "img": "des--b-charm.jpg"}, {"name": "Cuffs", "categoryId": "bracelets", "blurb": "Sculpted open cuffs that slip on sideways.", "visible": true, "featured": true, "heroOrder": 4, "art": {"k": "cuff", "m": "gold", "b": "taupe", "g": "#2f8f7a"}, "createdAt": 1765100000000, "id": "b-cuffs", "img": "des--b-cuffs.jpg"}, {"name": "Chain Links", "categoryId": "bracelets", "blurb": "Classic curb and cable links.", "visible": true, "featured": true, "heroOrder": 5, "art": {"k": "link", "m": "silver", "b": "walnut"}, "createdAt": 1765100000000, "id": "b-links", "img": "des--b-links.jpg"}, {"name": "Solitaires", "categoryId": "rings", "blurb": "One stone, set high to catch every angle.", "visible": true, "featured": true, "heroOrder": 1, "art": {"k": "solitaire", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "r-solitaire", "img": "des--r-solitaire.jpg"}, {"name": "Wedding Bands", "categoryId": "rings", "blurb": "Comfort-fit bands in polished and brushed finishes.", "visible": true, "featured": true, "heroOrder": 2, "art": {"k": "band", "m": "gold", "b": "cream"}, "createdAt": 1765100000000, "id": "r-bands", "img": "des--r-bands.jpg"}, {"name": "Cocktail Rings", "categoryId": "rings", "blurb": "Bold centre stones ringed with a halo.", "visible": true, "featured": true, "heroOrder": 3, "art": {"k": "cocktail", "m": "gold", "b": "walnut", "g": "#9b2335"}, "createdAt": 1765100000000, "id": "r-cocktail", "img": "des--r-cocktail.jpg"}, {"name": "Stackables", "categoryId": "rings", "blurb": "Slim rings designed to be worn in threes.", "visible": true, "featured": true, "heroOrder": 4, "art": {"k": "stack", "m": "rose", "b": "blush", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "r-stack", "img": "des--r-stack.jpg"}, {"name": "Signets", "categoryId": "rings", "blurb": "Flat-faced rings ready for an initial or crest.", "visible": true, "featured": true, "heroOrder": 5, "art": {"k": "signet", "m": "gold", "b": "taupe"}, "createdAt": 1765100000000, "id": "r-signet", "img": "des--r-signet.jpg"}, {"name": "Studs", "categoryId": "earrings", "blurb": "Everyday sparkle that sits close to the ear.", "visible": true, "featured": true, "heroOrder": 1, "art": {"k": "studs", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "e-studs", "img": "des--e-studs.jpg"}, {"name": "Hoops", "categoryId": "earrings", "blurb": "Round and oval hoops from huggie to statement.", "visible": true, "featured": true, "heroOrder": 2, "art": {"k": "hoops", "m": "gold", "b": "cream"}, "createdAt": 1765100000000, "id": "e-hoops", "img": "des--e-hoops.jpg"}, {"name": "Drops", "categoryId": "earrings", "blurb": "Teardrop stones that move as you do.", "visible": true, "featured": true, "heroOrder": 3, "art": {"k": "drops", "m": "gold", "b": "walnut", "g": "#2f8f7a"}, "createdAt": 1765100000000, "id": "e-drops", "img": "des--e-drops.jpg"}, {"name": "Ear Climbers", "categoryId": "earrings", "blurb": "A line of stones tracing the edge of the ear.", "visible": true, "featured": true, "heroOrder": 4, "art": {"k": "climber", "m": "rose", "b": "blush", "g": "#eaf3ff"}, "createdAt": 1765100000000, "id": "e-climbers", "img": "des--e-climbers.jpg"}, {"name": "Chandeliers", "categoryId": "earrings", "blurb": "Cascading earrings for evenings out.", "visible": true, "featured": true, "heroOrder": 5, "art": {"k": "chandelier", "m": "gold", "b": "taupe", "g": "#7fb7d9"}, "createdAt": 1765100000000, "id": "e-chand", "img": "des--e-chand.jpg"}], "products": [{"name": "Emerald Teardrop Pendant", "price": 2450, "categoryId": "necklaces", "designId": "n-pendants", "status": "in_stock", "published": true, "description": "", "art": {"k": "pendant", "m": "gold", "b": "taupe", "g": "#2f8f7a"}, "createdAt": 1765100000000, "id": "p01", "img": "prod--p01.jpg"}, {"name": "Sapphire Halo Pendant", "price": 3180, "categoryId": "necklaces", "designId": "n-pendants", "status": "in_stock", "published": true, "description": "", "art": {"k": "pendant", "m": "silver", "b": "slate", "g": "#2a4fa8"}, "createdAt": 1765100060000, "id": "p02", "img": "prod--p02.jpg"}, {"name": "Ruby Solitaire Pendant", "price": 1980, "categoryId": "necklaces", "designId": "n-pendants", "status": "sold_out", "published": true, "description": "", "art": {"k": "pendant", "m": "rose", "b": "blush", "g": "#9b2335"}, "createdAt": 1765100120000, "id": "p03", "img": "prod--p03.jpg"}, {"name": "Diamond Bezel Pendant", "price": 1290, "categoryId": "necklaces", "designId": "n-pendants", "status": "in_stock", "published": true, "description": "", "art": {"k": "pendant", "m": "gold", "b": "cream", "g": "#eaf3ff"}, "createdAt": 1765100180000, "id": "p04", "img": "prod--p04.jpg"}, {"name": "Velvet Pavé Choker", "price": 1640, "categoryId": "necklaces", "designId": "n-chokers", "status": "in_stock", "published": true, "description": "", "art": {"k": "choker", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100240000, "id": "p05", "img": "prod--p05.jpg"}, {"name": "Gold Torque Choker", "price": 2280, "categoryId": "necklaces", "designId": "n-chokers", "status": "in_stock", "published": true, "description": "", "art": {"k": "choker", "m": "gold", "b": "walnut", "g": "#e7cc95"}, "createdAt": 1765100300000, "id": "p06", "img": "prod--p06.jpg"}, {"name": "Akoya Pearl Strand", "price": 2890, "categoryId": "necklaces", "designId": "n-pearls", "status": "in_stock", "published": true, "description": "", "art": {"k": "pearls", "m": "gold", "b": "blush"}, "createdAt": 1765100360000, "id": "p07", "img": "prod--p07.jpg"}, {"name": "Baroque Pearl Rope", "price": 3450, "categoryId": "necklaces", "designId": "n-pearls", "status": "sold_out", "published": true, "description": "", "art": {"k": "pearls", "m": "silver", "b": "taupe"}, "createdAt": 1765100420000, "id": "p08", "img": "prod--p08.jpg"}, {"name": "Triple Herringbone Layers", "price": 1380, "categoryId": "necklaces", "designId": "n-layered", "status": "in_stock", "published": true, "description": "", "art": {"k": "layered", "m": "gold", "b": "cream", "g": "#c0392b"}, "createdAt": 1765100480000, "id": "p09", "img": "prod--p09.jpg"}, {"name": "Fine Paperclip Trio", "price": 890, "categoryId": "necklaces", "designId": "n-layered", "status": "in_stock", "published": true, "description": "", "art": {"k": "layered", "m": "rose", "b": "blush", "g": "#eaf3ff"}, "createdAt": 1765100540000, "id": "p10", "img": "prod--p10.jpg"}, {"name": "Engraved Oval Locket", "price": 1150, "categoryId": "necklaces", "designId": "n-lockets", "status": "in_stock", "published": true, "description": "", "art": {"k": "locket", "m": "rose", "b": "taupe"}, "createdAt": 1765100600000, "id": "p11", "img": "prod--p11.jpg"}, {"name": "Heirloom Photo Locket", "price": 1420, "categoryId": "necklaces", "designId": "n-lockets", "status": "in_stock", "published": true, "description": "", "art": {"k": "locket", "m": "gold", "b": "walnut"}, "createdAt": 1765100660000, "id": "p12", "img": "prod--p12.jpg"}, {"name": "Amethyst Y-Lariat", "price": 1760, "categoryId": "necklaces", "designId": "n-lariats", "status": "in_stock", "published": true, "description": "", "art": {"k": "lariat", "m": "silver", "b": "walnut", "g": "#6a5acd"}, "createdAt": 1765100720000, "id": "p13", "img": "prod--p13.jpg"}, {"name": "Diamond Riviera Collar", "price": 6800, "categoryId": "necklaces", "designId": "n-collars", "status": "in_stock", "published": true, "description": "", "art": {"k": "collar", "m": "gold", "b": "cream", "g": "#eaf3ff"}, "createdAt": 1765100780000, "id": "p14", "img": "prod--p14.jpg"}, {"name": "Polished Gold Bangle", "price": 1180, "categoryId": "bracelets", "designId": "b-bangles", "status": "in_stock", "published": true, "description": "", "art": {"k": "bangle", "m": "gold", "b": "walnut"}, "createdAt": 1765100840000, "id": "p15", "img": "prod--p15.jpg"}, {"name": "Twin Hammered Bangles", "price": 1460, "categoryId": "bracelets", "designId": "b-bangles", "status": "in_stock", "published": true, "description": "", "art": {"k": "bangle", "m": "rose", "b": "blush"}, "createdAt": 1765100900000, "id": "p16", "img": "prod--p16.jpg"}, {"name": "Diamond Tennis Line", "price": 5200, "categoryId": "bracelets", "designId": "b-tennis", "status": "in_stock", "published": true, "description": "", "art": {"k": "tennis", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765100960000, "id": "p17", "img": "prod--p17.jpg"}, {"name": "Emerald Tennis Line", "price": 4650, "categoryId": "bracelets", "designId": "b-tennis", "status": "sold_out", "published": true, "description": "", "art": {"k": "tennis", "m": "gold", "b": "taupe", "g": "#2f8f7a"}, "createdAt": 1765101020000, "id": "p18", "img": "prod--p18.jpg"}, {"name": "Garden Charm Chain", "price": 980, "categoryId": "bracelets", "designId": "b-charm", "status": "in_stock", "published": true, "description": "", "art": {"k": "charm", "m": "rose", "b": "blush", "g": "#d4566b"}, "createdAt": 1765101080000, "id": "p19", "img": "prod--p19.jpg"}, {"name": "Sculpted Wide Cuff", "price": 1720, "categoryId": "bracelets", "designId": "b-cuffs", "status": "in_stock", "published": true, "description": "", "art": {"k": "cuff", "m": "gold", "b": "taupe", "g": "#2f8f7a"}, "createdAt": 1765101140000, "id": "p20", "img": "prod--p20.jpg"}, {"name": "Curb Link Bracelet", "price": 860, "categoryId": "bracelets", "designId": "b-links", "status": "in_stock", "published": true, "description": "", "art": {"k": "link", "m": "silver", "b": "walnut"}, "createdAt": 1765101200000, "id": "p21", "img": "prod--p21.jpg"}, {"name": "Cable Link Bracelet", "price": 790, "categoryId": "bracelets", "designId": "b-links", "status": "in_stock", "published": true, "description": "", "art": {"k": "link", "m": "gold", "b": "cream"}, "createdAt": 1765101260000, "id": "p22", "img": "prod--p22.jpg"}, {"name": "Round Brilliant Solitaire", "price": 7400, "categoryId": "rings", "designId": "r-solitaire", "status": "in_stock", "published": true, "description": "", "art": {"k": "solitaire", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765101320000, "id": "p23", "img": "prod--p23.jpg"}, {"name": "Oval Solitaire", "price": 6300, "categoryId": "rings", "designId": "r-solitaire", "status": "in_stock", "published": true, "description": "", "art": {"k": "solitaire", "m": "gold", "b": "cream", "g": "#eaf3ff"}, "createdAt": 1765101380000, "id": "p24", "img": "prod--p24.jpg"}, {"name": "Classic Comfort Band", "price": 1150, "categoryId": "rings", "designId": "r-bands", "status": "in_stock", "published": true, "description": "", "art": {"k": "band", "m": "gold", "b": "cream"}, "createdAt": 1765101440000, "id": "p25", "img": "prod--p25.jpg"}, {"name": "Twin Brushed Bands", "price": 1890, "categoryId": "rings", "designId": "r-bands", "status": "in_stock", "published": true, "description": "", "art": {"k": "band", "m": "silver", "b": "slate"}, "createdAt": 1765101500000, "id": "p26", "img": "prod--p26.jpg"}, {"name": "Ruby Halo Cocktail Ring", "price": 3980, "categoryId": "rings", "designId": "r-cocktail", "status": "in_stock", "published": true, "description": "", "art": {"k": "cocktail", "m": "gold", "b": "walnut", "g": "#9b2335"}, "createdAt": 1765101560000, "id": "p27", "img": "prod--p27.jpg"}, {"name": "Sapphire Cocktail Ring", "price": 4250, "categoryId": "rings", "designId": "r-cocktail", "status": "sold_out", "published": true, "description": "", "art": {"k": "cocktail", "m": "silver", "b": "slate", "g": "#2a4fa8"}, "createdAt": 1765101620000, "id": "p28", "img": "prod--p28.jpg"}, {"name": "Pavé Stack Trio", "price": 1340, "categoryId": "rings", "designId": "r-stack", "status": "in_stock", "published": true, "description": "", "art": {"k": "stack", "m": "rose", "b": "blush", "g": "#eaf3ff"}, "createdAt": 1765101680000, "id": "p29", "img": "prod--p29.jpg"}, {"name": "Oval Signet", "price": 1240, "categoryId": "rings", "designId": "r-signet", "status": "in_stock", "published": true, "description": "", "art": {"k": "signet", "m": "gold", "b": "taupe"}, "createdAt": 1765101740000, "id": "p30", "img": "prod--p30.jpg"}, {"name": "Onyx Cushion Signet", "price": 1560, "categoryId": "rings", "designId": "r-signet", "status": "in_stock", "published": true, "description": "", "art": {"k": "signet", "m": "silver", "b": "slate", "g": "#141414"}, "createdAt": 1765101800000, "id": "p31", "img": "prod--p31.jpg"}, {"name": "Diamond Halo Studs", "price": 2150, "categoryId": "earrings", "designId": "e-studs", "status": "in_stock", "published": true, "description": "", "art": {"k": "studs", "m": "silver", "b": "slate", "g": "#eaf3ff"}, "createdAt": 1765101860000, "id": "p32", "img": "des--e-studs.jpg"}, {"name": "Pearl Studs", "price": 640, "categoryId": "earrings", "designId": "e-studs", "status": "in_stock", "published": true, "description": "", "art": {"k": "studs", "m": "gold", "b": "blush", "g": "#f4ede1"}, "createdAt": 1765101920000, "id": "p33", "img": "cat--earrings.jpg"}, {"name": "Sculpted Gold Hoops", "price": 1080, "categoryId": "earrings", "designId": "e-hoops", "status": "in_stock", "published": true, "description": "", "art": {"k": "hoops", "m": "gold", "b": "cream"}, "createdAt": 1765101980000, "id": "p34", "img": "des--e-hoops.jpg"}, {"name": "Huggie Hoops", "price": 720, "categoryId": "earrings", "designId": "e-hoops", "status": "in_stock", "published": true, "description": "", "art": {"k": "hoops", "m": "rose", "b": "blush"}, "createdAt": 1765102040000, "id": "p35", "img": "des--e-hoops.jpg"}, {"name": "Emerald Drops", "price": 1860, "categoryId": "earrings", "designId": "e-drops", "status": "in_stock", "published": true, "description": "", "art": {"k": "drops", "m": "gold", "b": "walnut", "g": "#2f8f7a"}, "createdAt": 1765102100000, "id": "p36", "img": "des--e-drops.jpg"}, {"name": "Sapphire Drops", "price": 1990, "categoryId": "earrings", "designId": "e-drops", "status": "in_stock", "published": true, "description": "", "art": {"k": "drops", "m": "silver", "b": "slate", "g": "#2a4fa8"}, "createdAt": 1765102160000, "id": "p37", "img": "des--e-drops.jpg"}, {"name": "Starlight Ear Climbers", "price": 940, "categoryId": "earrings", "designId": "e-climbers", "status": "in_stock", "published": true, "description": "", "art": {"k": "climber", "m": "rose", "b": "blush", "g": "#eaf3ff"}, "createdAt": 1765102220000, "id": "p38", "img": "des--e-climbers.jpg"}, {"name": "Aquamarine Chandeliers", "price": 2640, "categoryId": "earrings", "designId": "e-chand", "status": "sold_out", "published": true, "description": "", "art": {"k": "chandelier", "m": "gold", "b": "taupe", "g": "#7fb7d9"}, "createdAt": 1765102280000, "id": "p39", "img": "des--e-chand.jpg"}], "store": {"currency": "MYR"}};
+S.cats=DATA.cats;S.designs=DATA.designs;S.products=DATA.products;S.store=DATA.store;S.ready=true;
+route();
+}
+</script>
+</body>
+</html>
